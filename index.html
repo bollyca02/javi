@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Une los corazones 💙</title>
+<title>Una sorpresa para ti 💙</title>
 <style>
   :root {
-    --bg-deep: #020817;
-    --bg-mid: #071b3a;
-    --celeste-1: #e0f2fe;
+    --bg-deep: #010b1a;
+    --bg-mid: #062445;
+    --celeste-1: #e0f7ff;
     --celeste-2: #bae6fd;
     --celeste-3: #7dd3fc;
     --celeste-4: #38bdf8;
@@ -20,13 +20,12 @@
 
   html, body {
     min-height: 100%;
-    font-family: Georgia, 'Times New Roman', serif;
-    background: radial-gradient(ellipse at top, #0a254d 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
-    color: #eaf6ff;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg-mid) 0%, var(--bg-deep) 80%);
+    color: var(--celeste-1);
     overflow-x: hidden;
   }
 
-  /* ---- Fondo de brillos ---- */
   #sparkles {
     position: fixed;
     inset: 0;
@@ -34,8 +33,7 @@
     pointer-events: none;
   }
 
-  /* ---- Contenedor principal ---- */
-  .game-wrap {
+  .app {
     position: relative;
     z-index: 2;
     min-height: 100vh;
@@ -43,60 +41,74 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 26px 16px;
-    gap: 18px;
+    padding: 22px 16px;
     text-align: center;
   }
 
-  .pre {
-    font-size: 13px;
-    letter-spacing: 4px;
+  .phase {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 680px;
+    animation: fadeIn 0.55s ease;
+  }
+  .phase.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .tag {
+    font-size: 12px;
+    letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--celeste-3);
     text-shadow: 0 0 12px var(--celeste-4);
+    font-weight: 700;
   }
 
-  h1.title {
-    font-size: clamp(22px, 4vw, 32px);
-    color: var(--celeste-1);
-    text-shadow: 0 0 18px rgba(56, 189, 248, .75);
-    font-weight: normal;
-    line-height: 1.25;
+  h1 {
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.75);
+    line-height: 1.2;
   }
 
-  .subtitle {
+  .sub {
     font-size: 15px;
     color: var(--celeste-2);
-    max-width: 460px;
-    line-height: 1.5;
-    opacity: .92;
+    opacity: 0.92;
+    max-width: 44ch;
+    line-height: 1.55;
   }
 
-  /* ---- Marcador ---- */
-  .score-bar {
-    display: flex;
+  /* ===== FASE 1: MINI JUEGO ===== */
+  .score-pill {
+    display: inline-flex;
     align-items: center;
-    gap: 14px;
-    background: rgba(56, 189, 248, .1);
-    border: 1px solid rgba(125, 211, 252, .35);
-    padding: 8px 18px;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    padding: 7px 16px;
     border-radius: 999px;
     font-size: 14px;
     color: var(--celeste-2);
-    box-shadow: 0 0 22px rgba(56, 189, 248, .18);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
   }
-  .score-bar strong {
-    color: var(--celeste-1);
-    font-size: 16px;
-  }
+  .score-pill strong { color: #fff; }
 
-  /* ---- Tablero ---- */
   .board {
     display: grid;
-    grid-template-columns: repeat(4, minmax(68px, 96px));
+    grid-template-columns: repeat(4, minmax(70px, 104px));
     gap: 12px;
     perspective: 1000px;
     margin-top: 4px;
+    justify-content: center;
   }
 
   .card {
@@ -104,19 +116,15 @@
     position: relative;
     cursor: pointer;
     transform-style: preserve-3d;
-    transition: transform .55s cubic-bezier(.2, .85, .3, 1.15);
+    transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.15);
     user-select: none;
   }
   .card.flipped,
   .card.matched {
     transform: rotateY(180deg);
   }
-  .card.matched {
-    cursor: default;
-  }
-  .card.shake {
-    animation: shake .4s ease;
-  }
+  .card.matched { cursor: default; }
+  .card.shake { animation: shake 0.4s ease; }
   @keyframes shake {
     0%, 100% { transform: rotateY(180deg) translateX(0); }
     25% { transform: rotateY(180deg) translateX(-5px); }
@@ -134,127 +142,87 @@
     overflow: hidden;
   }
 
-  /* Dorso */
   .card-back {
-    background: linear-gradient(145deg, #0b2d5c 0%, #061c3d 100%);
-    border: 1.5px solid rgba(125, 211, 252, .45);
-    box-shadow: inset 0 0 18px rgba(56, 189, 248, .25), 0 6px 16px rgba(0, 0, 0, .45);
+    background: linear-gradient(145deg, #0b2d5c 0%, #051a38 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25), 0 6px 16px rgba(0, 0, 0, 0.45);
   }
   .card-back svg {
     width: 46%;
     height: auto;
     filter: drop-shadow(0 0 8px var(--celeste-4));
-    opacity: .9;
-    transition: transform .25s ease;
+    opacity: 0.9;
+    transition: transform 0.25s ease;
   }
   .card:not(.flipped):not(.matched):hover .card-back svg {
     transform: scale(1.14);
   }
 
-  /* Frente */
   .card-front {
-    background: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
-    border: 1.5px solid #e0f2fe;
+    background: linear-gradient(160deg, #e0f7ff 0%, #bae6fd 55%, #7dd3fc 100%);
+    border: 1.5px solid #e0f7ff;
     transform: rotateY(180deg);
-    box-shadow: 0 0 18px rgba(56, 189, 248, .55), inset 0 0 12px rgba(255, 255, 255, .65);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.65);
   }
   .card-front svg {
     width: 64%;
     height: auto;
-    filter: drop-shadow(0 2px 6px rgba(2, 132, 199, .35));
+    filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.35));
   }
 
   .card.matched .card-front {
-    box-shadow: 0 0 26px var(--celeste-3), 0 0 48px rgba(56, 189, 248, .65);
-    animation: matchedPulse 1.6s ease-in-out infinite;
+    box-shadow: 0 0 26px var(--celeste-3), 0 0 48px rgba(56, 189, 248, 0.65);
+    animation: matchedPulse 1.5s ease-in-out infinite;
   }
   @keyframes matchedPulse {
     0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.12); }
+    50% { filter: brightness(1.14); }
   }
 
-  /* ---- Pie / Botón reiniciar ---- */
-  .footer-actions {
-    margin-top: 6px;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .btn-ghost {
-    background: rgba(56, 189, 248, .12);
-    border: 1px solid rgba(125, 211, 252, .45);
-    color: var(--celeste-2);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all .2s ease;
-  }
-  .btn-ghost:hover {
-    background: rgba(56, 189, 248, .25);
-    color: #fff;
-    transform: translateY(-1px);
-  }
-
-  /* ---- Carta modal ---- */
-  .letter {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    background: rgba(2, 8, 23, .82);
-    backdrop-filter: blur(7px);
-    opacity: 0;
-    transition: opacity .5s ease;
-  }
-  .letter.open {
-    display: flex;
-    opacity: 1;
-  }
-
-  .letter-inner {
+  /* ===== FASE 2: CARTA BONITA ===== */
+  .pretty-letter {
     max-width: 560px;
     width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    background: linear-gradient(180deg, #f0f9ff 0%, #dff2ff 60%, #cde9ff 100%);
+    background: linear-gradient(180deg, #f5fbff 0%, #e3f4ff 65%, #d2ecff 100%);
     color: #0b3a66;
-    padding: 36px 32px 28px;
-    border-radius: 20px;
-    border: 2px solid #bae6fd;
-    box-shadow: 0 0 65px var(--celeste-4), 0 20px 60px rgba(0, 0, 0, .65);
-    transform: translateY(26px) scale(.94);
-    opacity: 0;
-    transition: transform .75s cubic-bezier(.2, .9, .3, 1.18), opacity .75s ease;
+    padding: 38px 34px 30px;
+    border-radius: 22px;
+    border: 2px solid #e0f7ff;
+    box-shadow:
+      0 0 70px rgba(56, 189, 248, 0.65),
+      0 22px 60px rgba(0, 0, 0, 0.65),
+      inset 0 0 40px rgba(255, 255, 255, 0.6);
+    position: relative;
+    text-align: left;
   }
-  .letter.open .letter-inner {
-    transform: translateY(0) scale(1);
-    opacity: 1;
+
+  .pretty-letter::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed rgba(2, 132, 199, 0.28);
+    border-radius: 16px;
+    pointer-events: none;
   }
 
   .seal {
     font-size: 44px;
     text-align: center;
-    margin-bottom: 4px;
-    animation: float 2.5s ease-in-out infinite;
-    filter: drop-shadow(0 0 12px var(--celeste-4));
+    margin-bottom: 6px;
+    animation: float 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px var(--celeste-4));
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
   }
 
-  .letter-inner h2 {
+  .pretty-letter h2 {
     font-size: 26px;
     text-align: center;
     color: #0369a1;
-    letter-spacing: .5px;
     line-height: 1.25;
+    margin-bottom: 4px;
   }
 
   .rule {
@@ -263,19 +231,19 @@
     background: linear-gradient(90deg, transparent, var(--celeste-4), transparent);
   }
 
-  .letter-inner p {
+  .pretty-letter p {
     font-size: 16px;
     line-height: 1.75;
     margin-bottom: 13px;
-    text-align: left;
   }
 
   .sign {
-    font-weight: bold;
+    font-weight: 700;
     font-size: 18px;
     color: #0369a1;
-    margin-top: 20px;
+    margin-top: 18px;
   }
+
   .signature {
     font-family: 'Brush Script MT', 'Segoe Script', cursive;
     font-size: 24px;
@@ -284,35 +252,147 @@
     margin-top: 4px;
   }
 
-  .letter-actions {
-    display: flex;
-    gap: 10px;
+  .btn-continue {
+    display: block;
+    width: 100%;
     margin-top: 24px;
-  }
-
-  .close, .reopen {
-    flex: 1;
-    padding: 13px;
+    padding: 14px;
     border: none;
     border-radius: 30px;
     background: linear-gradient(135deg, var(--celeste-4), var(--celeste-6));
     color: #fff;
     font-size: 15px;
-    letter-spacing: .8px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
     cursor: pointer;
-    box-shadow: 0 6px 22px rgba(14, 165, 233, .45);
-    transition: transform .2s ease;
+    box-shadow: 0 6px 22px rgba(14, 165, 233, 0.45);
+    transition: transform 0.2s ease;
   }
-  .close:hover, .reopen:hover { transform: translateY(-2px); }
+  .btn-continue:hover { transform: translateY(-2px); }
 
-  @media (max-width: 460px) {
+  /* ===== FASE 3: PREGUNTA ===== */
+  .heart {
+    --w: 180px;
+    --h: 162px;
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    filter: drop-shadow(0 0 25px var(--celeste-4)) drop-shadow(0 0 60px var(--celeste-5));
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  .heart::before, .heart::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--w) / 2);
+    width: calc(var(--w) / 2);
+    height: calc(var(--h) * 0.89);
+    background: linear-gradient(135deg, var(--celeste-1) 0%, var(--celeste-3) 45%, var(--celeste-5) 100%);
+    border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 0 0;
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+  }
+  .heart::after {
+    left: 0;
+    transform: rotate(45deg);
+    transform-origin: 100% 100%;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .question-text span {
+    background: linear-gradient(90deg, #e0f7ff, #7dd3fc, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    min-height: 72px;
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 15px 38px;
+    border-radius: 999px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.2s;
+    letter-spacing: 0.4px;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--celeste-3), var(--celeste-5));
+    color: #011c33;
+    box-shadow: 0 8px 30px rgba(56, 189, 248, 0.55);
+  }
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 45px rgba(56, 189, 248, 0.85);
+  }
+
+  .btn-no {
+    background: rgba(125, 211, 252, 0.08);
+    color: var(--celeste-2);
+    border: 2px solid rgba(125, 211, 252, 0.45);
+  }
+
+  .btn-ghost {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    color: var(--celeste-2);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(56, 189, 248, 0.24);
+    color: #fff;
+  }
+
+  /* ===== FASE 4: FINAL ===== */
+  .final-card {
+    max-width: 520px;
+    width: 100%;
+    background: linear-gradient(180deg, #f0f9ff 0%, #dff2ff 60%, #cde9ff 100%);
+    color: #0b3a66;
+    padding: 36px 30px 28px;
+    border-radius: 22px;
+    border: 2px solid var(--celeste-2);
+    box-shadow: 0 0 70px var(--celeste-4), 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  .final-card h2 {
+    font-size: 26px;
+    color: #0369a1;
+    margin-bottom: 10px;
+  }
+  .final-card p {
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 480px) {
     .board {
-      grid-template-columns: repeat(3, minmax(72px, 96px));
-      gap: 10px;
+      grid-template-columns: repeat(4, minmax(60px, 82px));
+      gap: 9px;
     }
-    .letter-inner { padding: 28px 22px 22px; }
-    .letter-inner h2 { font-size: 22px; }
-    .letter-inner p { font-size: 15px; }
+    .heart { --w: 140px; --h: 126px; }
+    .btn { padding: 13px 28px; font-size: 16px; }
+    .pretty-letter { padding: 28px 22px 24px; }
+    .pretty-letter h2 { font-size: 22px; }
+    .pretty-letter p { font-size: 15px; }
   }
 </style>
 </head>
@@ -320,44 +400,63 @@
 
 <canvas id="sparkles"></canvas>
 
-<div class="game-wrap">
-  <div class="pre">✦ Un pequeño reto ✦</div>
-  <h1 class="title">Une todas las parejas<br>de corazones celestes</h1>
-  <p class="subtitle">Cuando las 6 parejas estén unidas, se abrirá una carta para ti 💙</p>
+<div class="app">
 
-  <div class="score-bar">
-    <span>Parejas unidas:</span>
-    <strong id="score">0 / 6</strong>
-  </div>
+  <!-- FASE 1: MINI JUEGO -->
+  <section class="phase active" id="phaseGame">
+    <div class="tag">✦ Un pequeño reto ✦</div>
+    <h1>Une las parejas de corazones 💙</h1>
+    <p class="sub">Encuentra las 4 parejas de corazones azul celeste para desbloquear una carta especial.</p>
 
-  <div class="board" id="board" aria-label="Tablero de parejas"></div>
+    <div class="score-pill">Parejas: <strong id="score">0 / 4</strong></div>
 
-  <div class="footer-actions">
-    <button class="btn-ghost" id="restartBtn">Reiniciar juego ↻</button>
-    <button class="btn-ghost" id="openLetterBtn" style="display:none;">Ver carta 💙</button>
-  </div>
-</div>
+    <div class="board" id="board"></div>
 
-<!-- CARTA -->
-<div class="letter" id="letter">
-  <div class="letter-inner">
-    <div class="seal">💙</div>
-    <h2>Feliz Año Nuevo,<br>mi amor</h2>
-    <div class="rule"></div>
+    <button class="btn-ghost" id="restartGame">Reiniciar ↻</button>
+  </section>
 
-    <p>Mi niña,</p>
-    <p>Has unido todos los corazones… y aun así sigues sin saber lo mucho que te quiero. Este año que empieza quiero pasarlo contigo, con tu mano en la mía y con esa sonrisa tuya que me ilumina hasta los días más grises.</p>
-    <p>Gracias por cada abrazo, por cada risa y por quedarte incluso cuando yo no me lo merezco. Ojalá este nuevo año te traiga todo lo bonito que mereces… y un poquito más.</p>
-    <p>Que nunca te falten corazones celestes, ni motivos para sonreír.</p>
+  <!-- FASE 2: CARTA BONITA -->
+  <section class="phase" id="phaseLetter">
+    <div class="pretty-letter">
+      <div class="seal">💙</div>
+      <h2>Para ti</h2>
+      <div class="rule"></div>
 
-    <p class="sign">Te quiero muchísimo.</p>
-    <p class="signature">— Tuyo, siempre 💙</p>
+      <p>Hay personas que llegan sin hacer ruido y, sin darse cuenta, se convierten en lo mejor del día.</p>
+      <p>Contigo todo es más fácil, más bonito y más real. Me haces sonreír incluso cuando no me apetece, y bastan cinco minutos contigo para que todo lo demás dé igual.</p>
+      <p>No sé qué nos depare el futuro, pero sí sé que me encantaría descubrirlo a tu lado.</p>
 
-    <div class="letter-actions">
-      <button class="reopen" id="replayFromLetter">Jugar otra vez</button>
-      <button class="close" id="closeLetter">Cerrar 💙</button>
+      <p class="sign">Con muchísimo cariño,</p>
+      <p class="signature">— Alguien que piensa mucho en ti 💙</p>
+
+      <button class="btn-continue" id="nextToQuestion">Tengo algo más que preguntarte 💙</button>
     </div>
-  </div>
+  </section>
+
+  <!-- FASE 3: PREGUNTA -->
+  <section class="phase" id="phaseAsk">
+    <div class="heart"></div>
+    <div class="tag">✦ Momento importante ✦</div>
+    <h1 class="question-text">¿Quieres <span>salir conmigo</span>? 💙</h1>
+    <p class="sub">Tómate tu tiempo… aunque el botón de “No” igual se escapa 😌</p>
+
+    <div class="buttons" id="buttonsWrap">
+      <button class="btn btn-yes" id="yesBtn">Sí 💙</button>
+      <button class="btn btn-no" id="noBtn">No</button>
+    </div>
+  </section>
+
+  <!-- FASE 4: FINAL -->
+  <section class="phase" id="phaseFinal">
+    <div class="final-card">
+      <div class="seal">💙✨</div>
+      <h2>¡Sabía que dirías que sí!</h2>
+      <p>Gracias por aceptar. Prometo hacerte reír, cuidarte y estar en los días buenos y en los no tan buenos.</p>
+      <p>Esto es solo el principio de algo muy bonito. 💙</p>
+      <button class="btn-continue" id="replayBtn">Volver a jugar ↻</button>
+    </div>
+  </section>
+
 </div>
 
 <script>
@@ -384,7 +483,7 @@
       this.vx = (Math.random() - 0.5) * 0.25;
       this.tw = Math.random() * 0.015 + 0.004;
       this.dir = 1;
-      this.color = Math.random() > 0.4 ? '#7dd3fc' : '#e0f2fe';
+      this.color = Math.random() > 0.4 ? '#7dd3fc' : '#e0f7ff';
     }
     update() {
       this.y += this.vy;
@@ -428,7 +527,7 @@
         vy: Math.sin(ang) * sp,
         r: Math.random() * 2.2 + 0.6,
         a: 1,
-        color: Math.random() > 0.45 ? '#e0f2fe' : '#38bdf8'
+        color: Math.random() > 0.45 ? '#e0f7ff' : '#38bdf8'
       });
     }
   }
@@ -456,27 +555,23 @@
   }
   loop();
 
-  /* ================= ICONOS SVG CORAZONES CELESTES ================= */
-  // 6 diseños distintos, todos en tonos azul celeste
+  /* ================= CORAZONES SVG ================= */
   const heartSVGs = [
-    // 1. Corazón clásico celeste
     `<svg viewBox="0 0 64 64" fill="none">
       <path d="M32 56s-20-12.5-20-28a11.5 11.5 0 0 1 20-7.5 11.5 11.5 0 0 1 20 7.5c0 15.5-20 28-20 28Z"
         fill="url(#g1)" stroke="#0284c7" stroke-width="2"/>
       <defs><linearGradient id="g1" x1="12" y1="10" x2="52" y2="56">
-        <stop stop-color="#bae6fd"/><stop offset="1" stop-color="#38bdf8"/>
+        <stop stop-color="#e0f7ff"/><stop offset="1" stop-color="#38bdf8"/>
       </linearGradient></defs>
     </svg>`,
 
-    // 2. Corazón con destello
     `<svg viewBox="0 0 64 64" fill="none">
       <path d="M32 56s-20-12.5-20-28a11.5 11.5 0 0 1 20-7.5 11.5 11.5 0 0 1 20 7.5c0 15.5-20 28-20 28Z"
         fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
       <path d="M32 15l3.2 6.5 7.1 1-5.1 5 1.2 7.1L32 31.2 25.6 34.6l1.2-7.1-5.1-5 7.1-1L32 15Z"
-        fill="#f0f9ff" opacity=".95"/>
+        fill="#f0f9ff"/>
     </svg>`,
 
-    // 3. Corazón doble contorno
     `<svg viewBox="0 0 64 64" fill="none">
       <path d="M32 56s-20-12.5-20-28a11.5 11.5 0 0 1 20-7.5 11.5 11.5 0 0 1 20 7.5c0 15.5-20 28-20 28Z"
         fill="#bae6fd" stroke="#0ea5e9" stroke-width="2"/>
@@ -484,7 +579,6 @@
         fill="none" stroke="#0369a1" stroke-width="1.7" stroke-dasharray="3 3"/>
     </svg>`,
 
-    // 4. Corazón con pequeños rayos/alas
     `<svg viewBox="0 0 64 64" fill="none">
       <path d="M32 54s-18-11.2-18-25.2A10.3 10.3 0 0 1 32 22a10.3 10.3 0 0 1 18 6.8C50 42.8 32 54 32 54Z"
         fill="url(#g4)" stroke="#0284c7" stroke-width="2"/>
@@ -492,23 +586,6 @@
       <defs><linearGradient id="g4" x1="14" y1="16" x2="50" y2="54">
         <stop stop-color="#e0f2fe"/><stop offset="1" stop-color="#0ea5e9"/>
       </linearGradient></defs>
-    </svg>`,
-
-    // 5. Corazón con luna
-    `<svg viewBox="0 0 64 64" fill="none">
-      <path d="M32 56s-20-12.5-20-28a11.5 11.5 0 0 1 20-7.5 11.5 11.5 0 0 1 20 7.5c0 15.5-20 28-20 28Z"
-        fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-      <path d="M34 21a8 8 0 1 0 6 12.5A7 7 0 0 1 34 21Z" fill="#e0f2fe"/>
-    </svg>`,
-
-    // 6. Corazón con puntitos/constelación
-    `<svg viewBox="0 0 64 64" fill="none">
-      <path d="M32 56s-20-12.5-20-28a11.5 11.5 0 0 1 20-7.5 11.5 11.5 0 0 1 20 7.5c0 15.5-20 28-20 28Z"
-        fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
-      <circle cx="26" cy="29" r="2" fill="#0369a1"/>
-      <circle cx="38" cy="29" r="2" fill="#0369a1"/>
-      <circle cx="32" cy="36" r="2" fill="#0369a1"/>
-      <circle cx="32" cy="43" r="1.6" fill="#0369a1"/>
     </svg>`
   ];
 
@@ -517,16 +594,23 @@
       fill="rgba(125,211,252,0.25)" stroke="#7dd3fc" stroke-width="2.2"/>
   </svg>`;
 
-  /* ================= JUEGO DE UNIR PAREJAS ================= */
+  /* ================= FASES ================= */
+  const phaseGame = document.getElementById('phaseGame');
+  const phaseLetter = document.getElementById('phaseLetter');
+  const phaseAsk = document.getElementById('phaseAsk');
+  const phaseFinal = document.getElementById('phaseFinal');
+
+  function showPhase(phaseEl) {
+    [phaseGame, phaseLetter, phaseAsk, phaseFinal].forEach(p => p.classList.remove('active'));
+    phaseEl.classList.add('active');
+  }
+
+  /* ================= JUEGO ================= */
   const boardEl = document.getElementById('board');
   const scoreEl = document.getElementById('score');
-  const restartBtn = document.getElementById('restartBtn');
-  const openLetterBtn = document.getElementById('openLetterBtn');
-  const letterEl = document.getElementById('letter');
-  const closeLetterBtn = document.getElementById('closeLetter');
-  const replayFromLetterBtn = document.getElementById('replayFromLetter');
+  const restartGameBtn = document.getElementById('restartGame');
 
-  const TOTAL_PAIRS = 6;
+  const TOTAL_PAIRS = 4;
   let firstCard = null;
   let secondCard = null;
   let lockBoard = false;
@@ -541,27 +625,6 @@
     return a;
   }
 
-  function buildDeck() {
-    const deck = [];
-    for (let i = 0; i < TOTAL_PAIRS; i++) {
-      deck.push({ pairId: i, svg: heartSVGs[i] });
-      deck.push({ pairId: i, svg: heartSVGs[i] });
-    }
-    return shuffle(deck);
-  }
-
-  function createCardElement(cardData) {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.pairId = cardData.pairId;
-    card.innerHTML = `
-      <div class="card-face card-back">${backSVG}</div>
-      <div class="card-face card-front">${cardData.svg}</div>
-    `;
-    card.addEventListener('click', () => onCardClick(card));
-    return card;
-  }
-
   function initGame() {
     boardEl.innerHTML = '';
     firstCard = null;
@@ -569,10 +632,24 @@
     lockBoard = false;
     matchedPairs = 0;
     scoreEl.textContent = `0 / ${TOTAL_PAIRS}`;
-    openLetterBtn.style.display = 'none';
 
-    const deck = buildDeck();
-    deck.forEach(data => boardEl.appendChild(createCardElement(data)));
+    const deck = [];
+    for (let i = 0; i < TOTAL_PAIRS; i++) {
+      deck.push({ pairId: i, svg: heartSVGs[i] });
+      deck.push({ pairId: i, svg: heartSVGs[i] });
+    }
+
+    shuffle(deck).forEach(data => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.pairId = data.pairId;
+      card.innerHTML = `
+        <div class="card-face card-back">${backSVG}</div>
+        <div class="card-face card-front">${data.svg}</div>
+      `;
+      card.addEventListener('click', () => onCardClick(card));
+      boardEl.appendChild(card);
+    });
   }
 
   function onCardClick(card) {
@@ -582,7 +659,6 @@
 
     card.classList.add('flipped');
 
-    // pequeño brillo al girar
     const rect = card.getBoundingClientRect();
     spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8, 2);
 
@@ -603,8 +679,8 @@
 
         const r1 = firstCard.getBoundingClientRect();
         const r2 = secondCard.getBoundingClientRect();
-        spawnBurst(r1.left + r1.width / 2, r1.top + r1.height / 2, 24, 3.5);
-        spawnBurst(r2.left + r2.width / 2, r2.top + r2.height / 2, 24, 3.5);
+        spawnBurst(r1.left + r1.width / 2, r1.top + r1.height / 2, 22, 3.5);
+        spawnBurst(r2.left + r2.width / 2, r2.top + r2.height / 2, 22, 3.5);
 
         matchedPairs++;
         scoreEl.textContent = `${matchedPairs} / ${TOTAL_PAIRS}`;
@@ -625,7 +701,7 @@
         if (firstCard) firstCard.classList.remove('flipped', 'shake');
         if (secondCard) secondCard.classList.remove('flipped', 'shake');
         resetTurn();
-      }, 850);
+      }, 820);
     }
   }
 
@@ -636,43 +712,72 @@
   }
 
   function onGameComplete() {
-    openLetterBtn.style.display = 'inline-block';
-
-    // Gran explosión de corazones/brillos celestes en el centro
-    spawnBurst(W / 2, H / 2, 90, 6);
-    setTimeout(() => spawnBurst(W * 0.35, H * 0.4, 45, 4.5), 180);
-    setTimeout(() => spawnBurst(W * 0.65, H * 0.4, 45, 4.5), 320);
+    spawnBurst(W / 2, H / 2, 80, 6);
+    setTimeout(() => spawnBurst(W * 0.35, H * 0.4, 40, 4.5), 160);
+    setTimeout(() => spawnBurst(W * 0.65, H * 0.4, 40, 4.5), 280);
 
     setTimeout(() => {
-      openLetter();
-    }, 900);
+      showPhase(phaseLetter);
+    }, 750);
   }
 
-  function openLetter() {
-    letterEl.classList.add('open');
-  }
-  function closeLetter() {
-    letterEl.classList.remove('open');
+  restartGameBtn.addEventListener('click', initGame);
+
+  /* ================= CARTA -> PREGUNTA ================= */
+  const nextToQuestion = document.getElementById('nextToQuestion');
+  nextToQuestion.addEventListener('click', () => {
+    const r = nextToQuestion.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 40, 4.5);
+    showPhase(phaseAsk);
+  });
+
+  /* ================= PREGUNTA ================= */
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const replayBtn = document.getElementById('replayBtn');
+
+  let noCount = 0;
+  const noTexts = ['No', '¿Seguro?', 'Piénsalo', 'Mejor sí', 'No seas así', 'Hazme caso', 'Dale 💙'];
+
+  function dodgeNoButton() {
+    const maxX = window.innerWidth - noBtn.offsetWidth - 24;
+    const maxY = window.innerHeight - noBtn.offsetHeight - 24;
+    const randomX = Math.max(12, Math.random() * Math.max(10, maxX));
+    const randomY = Math.max(12, Math.random() * Math.max(10, maxY));
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = randomX + 'px';
+    noBtn.style.top = randomY + 'px';
+
+    noCount++;
+    noBtn.textContent = noTexts[noCount % noTexts.length];
   }
 
-  restartBtn.addEventListener('click', () => {
-    closeLetter();
+  noBtn.addEventListener('mouseenter', dodgeNoButton);
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    dodgeNoButton();
+  }, { passive: false });
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    dodgeNoButton();
+  });
+
+  yesBtn.addEventListener('click', () => {
+    const r = yesBtn.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 70, 5.5);
+    setTimeout(() => spawnBurst(W / 2, H / 2, 60, 5), 150);
+    showPhase(phaseFinal);
+  });
+
+  replayBtn.addEventListener('click', () => {
+    noBtn.style.position = '';
+    noBtn.style.left = '';
+    noBtn.style.top = '';
+    noBtn.textContent = 'No';
+    noCount = 0;
     initGame();
-  });
-
-  openLetterBtn.addEventListener('click', openLetter);
-  closeLetterBtn.addEventListener('click', closeLetter);
-  replayFromLetterBtn.addEventListener('click', () => {
-    closeLetter();
-    initGame();
-  });
-
-  letterEl.addEventListener('click', (e) => {
-    if (e.target === letterEl) closeLetter();
-  });
-
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeLetter();
+    showPhase(phaseGame);
   });
 
   initGame();
